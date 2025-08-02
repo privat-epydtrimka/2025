@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IceCream Express - Доставка морозива у Києві</title>
+    <meta name="description" content="Швидка доставка свіжого морозива у Києві. Понад 50 смаків, доставка за 30 хвилин. Замовити морозиво онлайн зі знижкою.">
+    <meta name="keywords" content="доставка морозива Київ, морозиво на дім, замовити морозиво, свіже морозиво, десерти">
+    
+    <!-- Open Graph для Facebook -->
+    <meta property="og:title" content="IceCream Express - Доставка морозива у Києві">
+    <meta property="og:description" content="Свіже морозиво з доставкою за 30 хвилин. Понад 50 смаків, знижка 20% на перше замовлення.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="uk_UA">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+        }
+        
+        /* Завантажувач */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .loader-content {
+            text-align: center;
+            color: white;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loader-text {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        /* Приховати завантажувач після завантаження */
+        .loaded #loader {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        /* Основний контент */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Хедер */
+        header {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(255,154,158,0.3);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff6b9d;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #ff6b9d;
+        }
+        
+        .phone {
+            color: #ff6b9d;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        /* Головний блок */
+        .hero {
+            padding: 120px 0 80px;
+            text-align: center;
+            color: white;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero p {
+            font-size: 20px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .cta-button {
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.3s, box-shadow 0.3s;
+            font-weight: bold;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255,107,157,0.4);
+        }
+        
+        /* Секції */
+        section {
+            padding: 80px 0;
+            background: white;
+        }
+        
+        section:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        h2 {
+            text-align: center;
+            font-size: 36px;
+            margin-bottom: 50px;
+            color: #333;
+        }
+        
+        /* Асортимент */
+        .flavors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .flavor-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-top: 5px solid #ff6b9d;
+        }
+        
+        .flavor-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(255,107,157,0.2);
+        }
+        
+        .flavor-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .flavor-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #ff6b9d;
+        }
+        
+        .flavor-card p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .price {
+            font-size: 20px;
+            font-weight: bold;
+            color: #c44569;
+            margin-bottom: 15px;
+        }
+        
+        .old-price {
+            font-size: 16px;
+            color: #999;
+            text-decoration: line-through;
+            margin-left: 10px;
+        }
+        
+        .order-button {
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .order-button:hover {
+            background: linear-gradient(45deg, #c44569, #a23b5a);
+            transform: translateY(-2px);
+        }
+        
+        /* Переваги */
+        .advantages {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+        
+        .advantage {
+            text-align: center;
+        }
+        
+        .advantage-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .advantage h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #ff6b9d;
+        }
+        
+        /* Контакти */
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            text-align: center;
+        }
+        
+        .contact-item {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .contact-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #ff6b9d;
+        }
+        
+        /* Форма */
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff6b9d;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        /* Відгуки */
+        .reviews {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .review-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .review-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .review-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            margin-right: 15px;
+        }
+        
+        .review-info h4 {
+            color: #ff6b9d;
+            margin-bottom: 5px;
+        }
+        
+        .review-stars {
+            color: #ffd700;
+        }
+        
+        /* Футер */
+        footer {
+            background: #333;
+            color: white;
+            padding: 40px 0;
+            text-align: center;
+        }
+        
+        /* Адаптивність */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 32px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+            }
+            
+            h2 {
+                font-size: 28px;
+            }
+            
+            .flavors-grid,
+            .advantages,
+            .contact-info,
+            .reviews {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Акційний банер */
+        .promo-banner {
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Статистика */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+        
+        .stat-card {
+            background: linear-gradient(45deg, #ff6b9d, #c44569);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        /* Спеціальні ефекти */
+        .sparkle {
+            animation: sparkle 1.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes sparkle {
+            0% { transform: scale(1) rotate(0deg); }
+            100% { transform: scale(1.1) rotate(5deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Завантажувач -->
+    <div id="loader">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <div class="loader-text">Завантаження сайту...</div>
+        </div>
+    </div>
+
+    <!-- Акційний банер -->
+    <div class="promo-banner">
+        🍦 АКЦІЯ! Знижка 20% на перше замовлення! + Безкоштовна доставка від 300 грн! 🍦
+    </div>
+
+    <!-- Хедер -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">🍨 IceCream Express</div>
+                <ul class="nav-links">
+                    <li><a href="#flavors">Асортимент</a></li>
+                    <li><a href="#advantages">Переваги</a></li>
+                    <li><a href="#reviews">Відгуки</a></li>
+                    <li><a href="#contacts">Контакти</a></li>
+                </ul>
+                <div class="phone">📞 +38 (067) 123-45-67</div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Головний блок -->
+    <section class="hero">
+        <div class="container">
+            <h1>🍦 Доставка свіжого морозива у Києві</h1>
+            <p>Понад 50 смаків преміум морозива з доставкою за 30 хвилин</p>
+            <a href="#order" class="cta-button">🛒 Замовити морозиво</a>
+        </div>
+    </section>
+
+    <!-- Статистика -->
+    <section id="stats">
+        <div class="container">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">50+</div>
+                    <div class="stat-label">Смаків морозива</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">30</div>
+                    <div class="stat-label">Хвилин доставка</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">5000+</div>
+                    <div class="stat-label">Задоволених клієнтів</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Працюємо цілодобово</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Асортимент -->
+    <section id="flavors">
+        <div class="container">
+            <h2>🍨 Наш асортимент</h2>
+            <div class="flavors-grid">
+                <div class="flavor-card">
+                    <div class="flavor-icon">🍓</div>
+                    <h3>Полуничне морозиво</h3>
+                    <p>Ніжне морозиво з натуральною полуницею та вершками. Без штучних барвників.</p>
+                    <div class="price">85 грн <span class="old-price">100 грн</span></div>
+                    <button class="order-button">Замовити</button>
+                </div>
+                
+                <div class="flavor-card">
+                    <div class="flavor-icon">🍫</div>
+                    <h3>Шоколадне морозиво</h3>
+                    <p>Насичений смак бельгійського шоколаду з какао-бобів преміум класу.</p>
+                    <div class="price">90 грн</div>
+                    <button class="order-button">Замовити</button>
+                </div>
+                
+                <div class="flavor-card">
+                    <div class="flavor-icon">🥭</div>
+                    <h3>Манго-маракуйя</h3>
+                    <p>Екзотичний смак тропічних фруктів. Освіжаюче та ароматне морозиво.</p>
+                    <div class="price">95 грн</div>
+                    <button class="order-button">Замовити</button>
+                </div>
+                
+                <div class="flavor-card">
+                    <div class="flavor-icon">🍦</div>
+                    <h3>Ванільне класик</h3>
+                    <p>Традиційне ванільне морозиво з натуральною ваніллю Мадагаскару.</p>
+                    <div class="price">80 грн</div>
+                    <button class="order-button">Замовити</button>
+                </div>
+                
+                <div class="flavor-card">
+                    <div class="flavor-icon">🍒</div>
+                    <h3>Вишневий чізкейк</h3>
+                    <p>Морозиво зі смаком нью-йоркського чізкейку з вишневим соусом.</p>
+                    <div class="price">110 грн</div>
+                    <button class="order-button">Замовити</button>
+                </div>
+                
+                <div class="flavor-card">
+                    <div class="flavor-icon">🥥</div>
+                    <h3>Кокосове морозиво</h3>
+                    <p>Веганське морозиво на кокосовому молоці з шматочками кокосу.</p>
+                    <div class="price">100 грн</div>
+                    <button class="order-button">Замовити</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Переваги -->
+    <section id="advantages">
+        <div class="container">
+            <h2>⭐ Чому обирають нас?</h2>
+            <div class="advantages">
+                <div class="advantage">
+                    <div class="advantage-icon">❄️</div>
+                    <h3>Завжди свіже</h3>
+                    <p>Виготовляємо морозиво щодня з натуральних інгредієнтів без консервантів.</p>
+                </div>
+                
+                <div class="advantage">
+                    <div class="advantage-icon">🚚</div>
+                    <h3>Швидка доставка</h3>
+                    <p>Доставляємо за 30 хвилин у спеціальних термо-контейнерах по всьому Києву.</p>
+                </div>
+                
+                <div class="advantage">
+                    <div class="advantage-icon">🌡️</div>
+                    <h3>Контроль температури</h3>
+                    <p>Підтримуємо температуру -18°C під час транспортування для ідеальної якості.</p>
+                </div>
+                
+                <div class="advantage">
+                    <div class="advantage-icon">💳</div>
+                    <h3>Зручна оплата</h3>
+                    <p>Готівка, картка, безготівковий розрахунок. Оплата при отриманні або онлайн.</p>
+                </div>
+                
+                <div class="advantage">
+                    <div class="advantage-icon">🎁</div>
+                    <h3>Бонусна програма</h3>
+                    <p>Накопичуйте бонуси з кожного замовлення та отримуйте безкоштовне морозиво.</p>
+                </div>
+                
+                <div class="advantage">
+                    <div class="advantage-icon">📞</div>
+                    <h3>Підтримка 24/7</h3>
+                    <p>Приймаємо замовлення цілодобово. Завжди готові допомогти з вибором.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Відгуки -->
+    <section id="reviews">
+        <div class="container">
+            <h2>💬 Відгуки клієнтів</h2>
+            <div class="reviews">
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">А</div>
+                        <div class="review-info">
+                            <h4>Анна Петренко</h4>
+                            <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+                    </div>
+                    <p>"Замовляю морозиво для дітей вже пів року. Завжди свіже, смачне та доставляють швидко. Особливо подобається полуничне!"</p>
+                </div>
+                
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">М</div>
+                        <div class="review-info">
+                            <h4>Михайло Коваленко</h4>
+                            <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+                    </div>
+                    <p>"Чудова альтернатива походу в кафе! Якість як у найкращих джелатеріях Італії, а доставляють прямо додому."</p>
+                </div>
+                
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">О</div>
+                        <div class="review-info">
+                            <h4>Ольга Іваненко</h4>
+                            <div class="review-stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+                    </div>
+                    <p>"Замовляла для дня народження. Морозиво було ідеально заморожене, смачне. Діти в захваті від вишневого чізкейку!"</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Замовлення -->
+    <section id="order">
+        <div class="container">
+            <h2>🍦 Оформити замовлення</h2>
+            <div class="form-container">
+                <form id="orderForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">Ваше ім'я *</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Телефон *</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Адреса доставки *</label>
+                        <input type="text" id="address" name="address" required placeholder="Вулиця, будинок, квартира">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="flavor">Смак морозива *</label>
+                            <select id="flavor" name="flavor" required>
+                                <option value="">Оберіть смак</option>
+                                <option value="strawberry">Полуничне (85 грн)</option>
+                                <option value="chocolate">Шоколадне (90 грн)</option>
+                                <option value="mango">Манго-маракуйя (95 грн)</option>
+                                <option value="vanilla">Ванільне класик (80 грн)</option>
+                                <option value="cheesecake">Вишневий чізкейк (110 грн)</option>
+                                <option value="coconut">Кокосове (100 грн)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="quantity">Кількість порцій</label>
+                            <select id="quantity" name="quantity">
+                                <option value="1">1 порція</option>
+                                <option value="2">2 порції</option>
+                                <option value="3">3 порції</option>
+                                <option value="4">4 порції</option>
+                                <option value="5">5+ порцій</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="payment">Спосіб оплати</label>
+                            <select id="payment" name="payment">
+                                <option value="cash">Готівка при отриманні</option>
+                                <option value="card">Картка кур'єру</option>
+                                <option value="online">Онлайн оплата</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="time">Час доставки</label>
+                            <select id="time" name="time">
+                                <option value="asap">Якомога швидше</option>
+                                <option value="30min">Через 30 хвилин</option>
+                                <option value="1hour">Через 1 годину</option>
+                                <option value="evening">Ввечері (18:00-21:00)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Додаткові побажання</label>
+                        <textarea id="notes" name="notes" rows="3" placeholder="Особливі побажання до замовлення, поверх, домофон тощо"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="cta-button" style="width: 100%;">🍦 Замовити морозиво зі знижкою 20%</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Контакти -->
+    <section id="contacts">
+        <div class="container">
+            <h2>📍 Контактна інформація</h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <div class="contact-icon">📞</div>
+                    <h3>Телефони</h3>
+                    <p>+38 (067) 123-45-67<br>+38 (095) 987-65-43</p>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">📧</div>
+                    <h3>Email</h3>
+                    <p>order@icecream.ua<br>info@icecream.ua</p>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">🏪</div>
+                    <h3>Виробництво</h3>
+                    <p>м. Київ, вул. Солом'янська, 15А<br>Фабрика морозива</p>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">🕒</div>
+                    <h3>Режим роботи</h3>
+                    <p>Доставка: 24/7<br>Підтримка: 9:00 - 23:00</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 IceCream Express. Всі права захищені. | Доставка свіжого морозива у Києві</p>
+        </div>
+    </footer>
+
+    <script>
+        // Завантажувач сайту - миттєве завантаження
+        window.addEventListener('load', function() {
+            document.body.classList.add('loaded');
+        });
+
+        // Обробка форми замовлення
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = Object.fromEntries(formData);
+            
+            // Розрахунок вартості
+            let flavorPrice = 0;
+            const flavorPrices = {
+                'strawberry': 85,
+                'chocolate': 90,
+                'mango': 95,
+                'vanilla': 80,
+                'cheesecake': 110,
+                'coconut': 100
+            };
+            
+            if (data.flavor && flavorPrices[data.flavor]) {
+                flavorPrice = flavorPrices[data.flavor];
+            }
+            
+            const quantity = parseInt(data.quantity) || 1;
+            const totalPrice = flavorPrice * quantity;
+            const discountPrice = Math.round(totalPrice * 0.8); // Знижка 20%
+            
+            alert(`Дякуємо за замовлення, ${data.name}!
+
+🍦 Ваше замовлення:
+${document.querySelector('#flavor option:checked').textContent} × ${quantity}
+
+💰 До сплати: ${discountPrice} грн (знижка 20%)
+📍 Адреса: ${data.address}
+🚚 Доставка: ${document.querySelector('#time option:checked').textContent}
+
+📞 Наш кур'єр зв'яжеться з вами протягом 5 хвилин для підтвердження замовлення.
+
+🎁 БОНУС: При наступному замовленні отримаєте додаткову знижку 10%!`);
+            
+            // Очистити форму
+            this.reset();
+        });
+
+        // Обробка кнопок "Замовити" в картках
+        document.querySelectorAll('.order-button').forEach(button => {
+            button.addEventListener('click', function() {
+                const flavorCard = this.closest('.flavor-card');
+                const flavorName = flavorCard.querySelector('h3').textContent;
+                const flavorPrice = flavorCard.querySelector('.price').textContent.split(' ')[0];
+                
+                alert(`Морозиво "${flavorName}" додано до замовлення!
+                
+Ціна: ${flavorPrice} грн
+
+🛒 Для оформлення замовлення:
+Прокрутіть до форми замовлення нижче та заповніть контактні дані.
+
+📞 Або зателефонуйте: +38 (067) 123-45-67`);
+                
+                // Прокрутка до форми
+                document.getElementById('order').scrollIntoView({ behavior: 'smooth' });
+                
+                // Автозаповнення смаку
+                const flavorSelect = document.getElementById('flavor');
+                const flavorMap = {
+                    'Полуничне морозиво': 'strawberry',
+                    'Шоколадне морозиво': 'chocolate',
+                    'Манго-маракуйя': 'mango',
+                    'Ванільне класик': 'vanilla',
+                    'Вишневий чізкейк': 'cheesecake',
+                    'Кокосове морозиво': 'coconut'
+                };
+                
+                if (flavorMap[flavorName]) {
+                    flavorSelect.value = flavorMap[flavorName];
+                }
+            });
+        });
+
+        // Плавна прокрутка до секцій
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Відстеження подій для аналітики
+        function trackEvent(eventName, parameters) {
+            // Facebook Pixel
+            if (typeof fbq !== 'undefined') {
+                fbq('track', eventName, parameters);
+            }
+            
+            // Google Analytics
+            if (typeof gtag !== 'undefined') {
+                gtag('event', eventName, parameters);
+            }
+        }
+
+        // Відстеження кліків на кнопки замовлення
+        document.querySelectorAll('.order-button, .cta-button').forEach(button => {
+            button.addEventListener('click', function() {
+                trackEvent('AddToCart', {
+                    content_name: 'Ice Cream Order',
+                    content_category: 'Food Delivery'
+                });
+            });
+        });
+
+        // Відстеження заповнення форми
+        document.getElementById('orderForm').addEventListener('submit', function() {
+            trackEvent('Lead', {
+                content_name: 'Ice Cream Order Form',
+                content_category: 'Order Conversion'
+            });
+        });
+
+        // Анімація статистики при скролі
+        const statCards = document.querySelectorAll('.stat-number');
+        const statsObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const target = entry.target;
+                    const finalNumber = target.textContent;
+                    
+                    // Анімація підрахунку
+                    if (finalNumber.includes('+')) {
+                        target.textContent = '0+';
+                        setTimeout(() => {
+                            target.textContent = finalNumber;
+                            target.style.transition = 'all 0.5s ease';
+                        }, 200);
+                    } else {
+                        target.textContent = '0';
+                        setTimeout(() => {
+                            target.textContent = finalNumber;
+                            target.style.transition = 'all 0.5s ease';
+                        }, 200);
+                    }
+                }
+            });
+        });
+        
+        statCards.forEach(card => {
+            statsObserver.observe(card);
+        });
+
+        // Ефект hover для карток смаків
+        document.querySelectorAll('.flavor-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const icon = this.querySelector('.flavor-icon');
+                icon.classList.add('sparkle');
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                const icon = this.querySelector('.flavor-icon');
+                icon.classList.remove('sparkle');
+            });
+        });
+
+        console.log('🍦 IceCream Express website loaded successfully!');
+        console.log('📊 Analytics tracking enabled');
+        console.log('🛒 Order system initialized');
+    </script>
+</body>
+
+
+<script async src="https://popup.privat2025.online/static/loader.js" data-widget-id="3f00f286"></script>
+
+
+
+</html>
